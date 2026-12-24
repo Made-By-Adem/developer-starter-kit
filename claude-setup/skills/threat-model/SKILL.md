@@ -23,10 +23,10 @@ The code shows what is possible; the running system shows what is true. Read, ne
 - Database access rules and grants as they are in the live schema, not as the migrations say.
 - Settings outside the repo when reachable: hosting, DNS and access rules, CI and deploy settings.
 Always check this list: switches and flags, counts, grants and access rules, unique indexes, service accounts (role, expiry, number of tools or scopes).
-No live access? Ask for a read-only snapshot, or put it under "not inspected". Never guess a value. For each risk later, choose one: **today**, **after launch**, or **when switch X is on**.
+No live access? Ask for a read-only snapshot, or put it under "not inspected". Never guess a value. For each risk later, choose exactly one label: **today**, **after launch**, or **when switch X is on**. Live values that look like test or manual work (an account or subscription without an end date) are explained or listed as a risk.
 
 ### 1c. Recorded decisions
-Read the project's CLAUDE.md, decision logs and plans first. A weakness the owner decided on purpose (for example pushing straight to main) is listed under "Decisions" with a review date, not as a risk. Cite the source of every decision (file, commit or message). No source: write "source not found"; never infer a date or a decider. A decision without an end date is both a decision and a risk: "not switched off yet" (a test mode that never ends). Ask only when a decision is unclear.
+Read the project's CLAUDE.md, decision logs and plans first. A weakness the owner decided on purpose (for example pushing straight to main) is listed under "Decisions" with a review date, not as a risk. Cite the source of every decision (file, commit or message). No source: write "source not found"; never infer a date or a decider. A decision without an end date is both a decision and a risk: "not switched off yet" (a test mode that never ends). A known gap that nobody decided on is a risk, not a decision. Ask only when a decision is unclear.
 
 ### 2. Data map
 Classify every place that holds data:
@@ -47,7 +47,7 @@ An asset without a class is **unclassified**, not safe. List unclassified assets
 - Which service holds credentials for which other service?
 
 ### 3b. Lifecycle
-For each entity that matters (account, subscription, tenant, payment, file) walk through: create, change, cancel, refund or block, delete. For each moment: what happens to money, access, data and third parties (payment provider, mail service, backups)? A forgotten step here (a deleted account that keeps its subscription, a cancelled school that keeps access) is a risk even when no attacker is involved.
+For each entity that matters (account, subscription, tenant, payment, file) walk through: create, change, cancel, refund or block, delete. For each moment: what happens to money, access, data and third parties (payment provider, mail service, backups)? For a tenant (school, organisation) also walk cancel and block: which routes still let its members in after that? A forgotten step here (a deleted account that keeps its subscription, a cancelled school that keeps access) is a risk even when no attacker is involved.
 
 ### 4. Compromise scenarios
 For each important asset, assume it is compromised and answer:
@@ -66,7 +66,7 @@ Use STRIDE as a checklist so no category is skipped: spoofing, tampering, repudi
 - Name **who can do it**: anonymous visitor, ordinary user, tenant admin, support or staff, an AI agent reading hostile text, a compromised dependency or service. Likelihood 4-5 needs a realistic path for someone without special access.
 - **Critical** (15+) only when such an actor can reach it without a chain of unlikely preconditions. If it needs a stolen admin credential, a second bug or an insider, cap it at High and say what the chain is.
 - Money and availability: score the damage, not the attacker. Impact 5 is loss or misdirection of funds at scale, or the whole service down for a day or more; 3 is a bounded loss or an hour of downtime; 1 is a nuisance.
-- A score that rests on an assumption (which tools an account holds, which rows exist) goes one step lower until it has been read.
+- Bounded money loss stays at impact 3, also when personal data is involved (score that separately). A score that rests on an assumption (which tools an account holds, which rows exist, whether two systems are linked) goes one step lower, and the likelihood of an unchecked link is at most 3, until it has been read.
 - One risk per root cause. If the same cause shows in several places, list it once and put the places under it.
 
 ### 6. Mitigations and merge
