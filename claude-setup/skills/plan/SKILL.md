@@ -9,6 +9,11 @@ Before writing ANY code, follow the ACE pipeline to create an approved implement
 
 ## Steps
 
+0. **Risk gate** (before the pipeline starts):
+   - Does the plan touch login/auth, payments or subscriptions, tenant or user data (children and schools above all), uploads, webhooks, AI agents/MCP, or secrets/migrations? Run the **threat-model** skill first and carry its findings into research.md.
+   - Is the plan large (more than about 8 files, or a new service or integration)? Run the **red-team** skill on the plan before building.
+   - Does it contain money, date or permission logic? Plan a **property-test** in the Done when section.
+
 1. **Announce**: "Starting ACE planning pipeline — no code will be written until plan is approved."
 
 2. **Map** (codebase-mapper agent):

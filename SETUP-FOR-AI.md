@@ -174,7 +174,10 @@ echo '{"tool_input":{"command":"git push --force"}}' | node ~/.claude/hooks/bloc
 # 4. The status line prints two lines (expected: a line starting with "Claude")
 echo '{}' | bash ~/.claude/statusline.sh
 
-# 5. settings.json is valid JSON
+# 5. The skill-reminder hook stays silent on a harmless edit (expected: {})
+echo '{"hook_event_name":"PreToolUse","session_id":"check","cwd":"/tmp","tool_name":"Edit","tool_input":{"file_path":"/tmp/readme-check.js"}}' | node ~/.claude/hooks/suggest-skill.cjs; echo
+
+# 6. settings.json is valid JSON
 node -e "JSON.parse(require('fs').readFileSync(process.argv[1], 'utf8')); console.log('ok')" ~/.claude/settings.json
 ```
 
