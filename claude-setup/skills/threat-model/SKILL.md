@@ -13,6 +13,19 @@ Model the system, never touch it. This skill reads code and config. It does not 
 - Name the target (one feature, one service, or the whole app) and what is out of scope.
 - Build the inventory from the repo and config: routes, tables, storage buckets, queues, third-party services, scheduled jobs, AI agents and their tools.
 - Never invent an inventory. What you could not inspect is listed as "not inspected".
+- A large scope (a whole app) is split by area (login, payments, tenant data, uploads, AI and MCP, delivery and secrets); each area is modelled on its own and merged in step 6.
+
+### 1b. Live state (read-only)
+The code shows what is possible; the running system shows what is true. Read, never change:
+- Feature flags and launch switches: test or trial modes, auto-approvals, kill-switches and their current values.
+- Accounts, service identities and agent accounts: what each may do, whether passwords or tokens expire, how many tools or scopes an AI account holds.
+- Counts only, never rows of personal data: users, tenants, subscriptions, seed or test accounts, published content.
+- Database access rules and grants as they are in the live schema, not as the migrations say.
+- Settings outside the repo when reachable: hosting, DNS and access rules, CI and deploy settings.
+Anything you could not read goes under "not inspected". For each risk later, note whether it exists **today** or only **after launch** (for example: no tenants yet).
+
+### 1c. Recorded decisions
+Read the project's CLAUDE.md, decision logs and plans first. A weakness the owner decided on purpose (for example pushing straight to main) is listed under "Decisions" with a review date, not as a risk. Ask only when a decision is unclear.
 
 ### 2. Data map
 Classify every place that holds data:
@@ -46,20 +59,29 @@ Use STRIDE as a checklist so no category is skipped: spoofing, tampering, repudi
 
 - Impact follows the data class and the reach: credentials to many systems or customer data at scale is 5; one data-bearing system is 4; internal data is 3; public data with no next hop is 1.
 - Likelihood follows exposure: public URL, missing auth, unpatched dependency, shared or long-lived credentials.
+- Name **who can do it**: anonymous visitor, ordinary user, tenant admin, support or staff, an AI agent reading hostile text, a compromised dependency or service. Likelihood 4-5 needs a realistic path for someone without special access.
+- **Critical** (15+) only when such an actor can reach it without a chain of unlikely preconditions. If it needs a stolen admin credential, a second bug or an insider, cap it at High and say what the chain is.
+- Money and availability: impact 5 is loss or misdirection of funds at scale, or the whole service down for a day or more; 3 is a bounded loss or an hour of downtime; 1 is a nuisance.
+- One risk per root cause. If the same cause shows in several places, list it once and put the places under it.
 
-### 6. Mitigations
-For each High and Critical risk: one concrete mitigation, the file or setting it belongs in, and whether it blocks the attack or only detects it. Accepting a risk is allowed, but it is the user's decision and it is written down with a review date.
+### 6. Mitigations and merge
+For each High and Critical risk: one concrete mitigation, the file or setting it belongs in, an effort guess (under an hour, a day, several days), and whether it blocks the attack or only detects it. Accepting a risk is allowed, but it is the user's decision and it is written down with a review date.
+
+Merge the area results into one list: remove duplicates by root cause, keep the highest honest score, and write out the top 10 in full. Medium and Low items are counted and listed in one line each, not worked out.
 
 ## Output
 
 ```
 Threat model: [target]            Date: YYYY-MM-DD
 Not inspected: [list or none]
+Live state read: [what was read from the running system, or "none"]
 
 Data map: [asset | class | where]
 Entry points: [entry | trust level | what it can reach]
-Risks (highest first):
-  R1 [title] | likelihood x impact = score | scenario in one sentence | mitigation | blocks or detects
+Risks (highest first, top 10 in full):
+  R1 [title] | who can do it | likelihood x impact = score | today or after launch | scenario in one sentence | evidence: file:line / read in live system / hypothesis | mitigation + effort | blocks or detects
+Other risks: [one line each]
+Decisions (accepted on purpose): [item | decided by and when | review date]
 Unclassified assets: [list or none]
 ```
 
@@ -68,5 +90,5 @@ Save it where the project's CLAUDE.md keeps security documents. If it defines no
 ## Hard Rules
 - Read-only. No scans, no exploits, no changes.
 - Refer to credentials by variable name only. Never write a secret value into the model.
-- Every likelihood and impact score names the evidence behind it.
+- Every likelihood and impact score names the evidence behind it, tagged as checked in code, read in the live system, or hypothesis. A hypothesis is never scored Critical.
 - A finding that needs a code change goes to the **plan** or **hotfix** skill. Do not fix it here.
