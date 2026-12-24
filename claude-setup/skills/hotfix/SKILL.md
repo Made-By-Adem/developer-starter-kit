@@ -61,5 +61,5 @@ Then ask: "Prepare a pull request? (runs /pr)"
 - Root cause named BEFORE the fix is written.
 - One bug per hotfix. A second bug found = report it, don't fix it silently.
 - If verification fails → back to step 3, and say so.
-- When the same error survives two fixes: stop. The diagnosis is wrong. Start a fresh diagnosis with the **science** skill — never a third patch on the same guess.
+- When the same error, test or e2e failure survives two fixes: stop. The diagnosis is wrong. Start a fresh diagnosis with the **science** skill — never a third patch on the same guess. An incident or a bug that keeps coming back: run **root-cause** once it is fixed.
 - Never say "fixed" without the reproduction passing in this session. If it could not be run, say "not verified" and why.

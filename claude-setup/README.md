@@ -13,10 +13,10 @@ already have and never overwrites your own files.
 | Path | Goes to | What it is |
 |------|---------|------------|
 | `CLAUDE.md` | `~/.claude/CLAUDE.md` | Instructions for every project: which workflow for which task, and a few hard safety rules |
-| `settings.json` | merged into `~/.claude/settings.json` | Permissions, the four hooks and the status line |
+| `settings.json` | merged into `~/.claude/settings.json` | Permissions, the five hooks and the status line |
 | `skills/` | `~/.claude/skills/` | 27 skills (see below) |
 | `commands/` | `~/.claude/commands/` | 5 slash commands (see below) |
-| `hooks/` | `~/.claude/hooks/` | 4 hooks (need Node.js) |
+| `hooks/` | `~/.claude/hooks/` | 5 hooks and a stats script (need Node.js) |
 | `statusline.sh` | `~/.claude/statusline.sh` | Two-line status line (needs bash, Node.js and git) |
 | `vscode-settings.json` | merged into your VS Code user settings | Settings for the Claude Code extension |
 
@@ -83,6 +83,7 @@ answering. Unlike an instruction in a text file, a hook is enforced.
 | `block-sleep.cjs` | Waiting in a loop, which wastes your usage |
 | `block-pkill-extra-args.cjs` | A mistyped `pkill` that would close unrelated apps on a Mac |
 | `verify-claim.cjs` | Nothing yet: it only keeps a log (see below) |
+| `suggest-skill.cjs` | Nothing: it only reminds Claude which skill fits risky work (see below) |
 
 **`verify-claim.cjs`** runs when Claude finishes an answer. It looks for one pattern:
 Claude changed files, then said "works", "fixed" or "done", without running anything
@@ -92,6 +93,33 @@ does not interrupt you. Read the log after a week or two. If the hits are real, 
 it to blocking by adding `"VERIFY_CLAIM_MODE": "block"` to the `env` section of
 `~/.claude/settings.json`: Claude is then sent back once to show proof or to say
 "not verified".
+
+**`suggest-skill.cjs`** is how the thinking skills start on their own. It runs in two
+places and only ever adds a short note for Claude, it never blocks anything:
+
+- **Before Claude edits a file** (`Edit`, `Write`, `MultiEdit`): if the path points at
+  payments, login or sessions, uploads, webhooks, tenant or school or child data and
+  database rules, AI agents (MCP) or secrets, Claude is reminded to run the
+  `threat-model` skill first, or to say why not.
+- **When you send a prompt**: a planning prompt (`plan`, `implementatieplan`, `ontwerp`,
+  `architectuur`) that names such an area gets the same reminder, and a large plan also
+  gets "run `red-team` on the plan before building". A prompt that says a fix or an e2e
+  test keeps failing ("nog steeds ... fout") gets the two-fixes rule: stop patching and
+  run `science`.
+
+Each reminder appears once per session per area (the two-fixes note twice), so a long
+session does not fill up with it. Docs, lock files, build output and design tokens never
+trigger it. State for this lives in `~/.claude/hooks/state/` and is removed after 7 days.
+Switch it off with `"SUGGEST_SKILL": "off"` in the `env` section of `settings.json`.
+
+To see whether it helps, run `node ~/.claude/hooks/suggest-skill-stats.cjs` after a
+week. It counts the reminders (from `~/.claude/logs/suggest-skill.jsonl`, area names
+only, never prompt text) and in how many of those sessions the matching skill ran
+afterwards. The tests run with `node --test claude-setup/tests/suggest-skill.test.cjs`.
+
+The same wording is also written into the skills themselves: `plan` starts with a risk
+gate (step 0), `feature` and `hotfix` say what to do after two failed fixes, and `review`
+asks for a property test when the change calculates money, dates or permissions.
 
 ## Good to know
 

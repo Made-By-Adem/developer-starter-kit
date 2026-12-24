@@ -59,6 +59,9 @@ Read the "Review checklist" / domain-critical sections of the project's CLAUDE.m
 - List every explicit request from the user in this task
 - Mark each one: done, skipped (with the reason), or needs the user's decision. Nothing disappears silently
 
+### 12. Property test for risky maths
+- The change calculates money, dates or permissions and has only example tests: say so in the summary and suggest the **property-test** skill
+
 ## Output
 
 After review, present a brief summary:

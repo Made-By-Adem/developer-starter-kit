@@ -26,7 +26,7 @@ Orchestrate the complete workflow for a feature. Execute the phases IN ORDER. Ne
 3. Migrations: create the SQL file, then **STOP** — the user reviews and applies migrations manually. NEVER auto-apply.
 4. If any step fails or the plan is ambiguous: **STOP and report** — do not improvise.
 5. Close each **Done when** criterion of the plan with the proof it names (endpoint: `curl -i`; schema or data: SELECT; page: browser; config: read back; logic: a test that ran). A criterion without proof stays open and is reported as open.
-6. When the same test or error survives two fixes: stop patching and diagnose again from the start (**science** skill). Never a third patch on the same guess.
+6. When the same test, e2e failure or error survives two fixes: stop patching and diagnose again from the start (**science** skill). Never a third patch on the same guess. An incident or a bug that keeps coming back: run **root-cause** once it is fixed.
 
 ## Phase 3: Review
 
